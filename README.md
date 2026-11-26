@@ -68,3 +68,14 @@ The editor previews uploaded originals locally in your browser and keeps the upl
 - Two T4 GPUs do not combine into one 30 GB GPU; each has separate VRAM.
 - The SVD-XT pipeline uses the GPU/offload configuration in `backend/runtime.py`. Actual generation time depends on the image, hardware availability and current Kaggle limits.
 - The first working milestone is SVD-XT. The other three models require separate implementation and GPU validation.
+
+
+## Free-only model availability (2026-11-26)
+
+This release deliberately enables **SVD-XT only** for free generation on the existing Kaggle T4 x2 setup. The model selector also lists the requested models with honest availability notes:
+
+- Wan 2.2 TI2V-5B: open weights, but not enabled because this project's T4 x2 multi-GPU/offload path has not been validated.
+- LTX-2.5: no verified free local Kaggle inference route is included.
+- Kling 3.0 and Hailuo: proprietary hosted services; this free-only build does not call paid APIs.
+
+No API credit purchases are required or triggered by this build. Do not interpret a model being listed as proof that it can generate.

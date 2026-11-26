@@ -20,7 +20,7 @@ footer{max-width:1180px;margin:0 auto;padding:10px 20px 36px;color:var(--muted);
 @media(max-width:800px){.grid{grid-template-columns:1fr}header{align-items:flex-start;flex-direction:column}.row{grid-template-columns:1fr}}
 </style></head>
 <body>
-<header><div><h1>✦ AI Video Studio</h1><div class="muted">Image-to-video generation · video tools · GPU workspace</div></div><span id="connection" class="status warn">Backend not connected</span></header>
+<header><div><h1>✦ AI Video Studio</h1><div class="muted">Free Kaggle image-to-video generation · video tools · GPU workspace</div></div><span id="connection" class="status warn">Backend not connected</span></header>
 <main>
 <section class="panel">
 <h2>Connect your Kaggle session</h2>
@@ -31,8 +31,8 @@ footer{max-width:1180px;margin:0 auto;padding:10px 20px 36px;color:var(--muted);
 <div>
 <section class="panel">
 <h2>Image to video</h2>
-<label>Choose model</label><select id="model"><option value="svd_xt">Stable Video Diffusion XT — available</option><option disabled>CogVideoX-5B-I2V — planned / not enabled</option><option disabled>Wan 2.1 I2V — planned / not enabled</option><option disabled>LTX-Video I2V — planned / not enabled</option></select>
-<div class="notice">SVD-XT does not accept text prompts. Your prompt is saved as a note but does not control generation. Prompt-capable models will be enabled after separate integration and hardware tests.</div>
+<label>Choose model</label><select id="model"><option value="svd_xt">Stable Video Diffusion XT — free and enabled</option><option disabled>Wan 2.2 TI2V-5B — free weights, hardware not validated</option><option disabled>LTX-2.5 — no verified free local Kaggle route</option><option disabled>Kling 3.0 — hosted service, not free self-hosted</option><option disabled>Hailuo AI — hosted service, not free self-hosted</option></select>
+<div class="notice">Free-only mode: SVD-XT is the only model enabled for generation in this package. SVD-XT does not interpret text prompts; the prompt is stored as a note. Other models remain disabled until a genuinely free, compatible, tested route is available. No paid API calls are made.</div>
 <label>Upload source image</label><input id="image" type="file" accept="image/png,image/jpeg,image/webp">
 <label>Motion description / prompt note</label><textarea id="prompt" placeholder="Describe the motion you want. Note: SVD-XT will not interpret this text."></textarea>
 <div class="row"><div><label>Inference steps</label><input id="steps" type="number" min="5" max="10" value="10"></div><div><label>Motion strength (0–255)</label><input id="motion" type="number" min="0" max="255" value="127"></div></div>

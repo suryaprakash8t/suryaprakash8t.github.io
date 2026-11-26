@@ -26,7 +26,7 @@ jobs = {}
 jobs_lock = Lock()
 generation_lock = Lock()
 
-app = FastAPI(title="AI Video Studio API", version="2.0.0")
+app = FastAPI(title="AI Video Studio API", version="2.1.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -52,34 +52,37 @@ def health():
 
 @app.get("/api/models")
 def models():
+    """Honest free-only catalogue for the current Kaggle T4 x2 deployment."""
     return [
         {
-            "id": "svd_xt",
-            "name": "Stable Video Diffusion XT",
-            "status": "ready",
-            "prompt_supported": False,
-            "note": "Image-conditioned; SVD-XT does not use text prompts.",
+            "id": "svd_xt", "name": "Stable Video Diffusion XT",
+            "status": "available", "prompt_supported": False,
+            "free": True, "generation_supported": True,
+            "note": "Enabled on this Kaggle backend. Image-conditioned; text prompts are saved as notes only.",
         },
         {
-            "id": "cogvideox_5b_i2v",
-            "name": "CogVideoX-5B-I2V",
-            "status": "planned",
-            "prompt_supported": True,
-            "note": "Not enabled in this build.",
+            "id": "wan22_ti2v_5b", "name": "Wan 2.2 TI2V-5B",
+            "status": "not_enabled_hardware", "prompt_supported": True,
+            "free": True, "generation_supported": False,
+            "note": "Open-weight model, but its published single-GPU memory guidance exceeds one T4. Multi-T4/offload compatibility has not been proven in this project. Not selectable for generation.",
         },
         {
-            "id": "wan21_i2v_14b",
-            "name": "Wan 2.1 I2V",
-            "status": "planned",
-            "prompt_supported": True,
-            "note": "Not enabled in this build.",
+            "id": "ltx25", "name": "LTX-2.5",
+            "status": "not_enabled", "prompt_supported": True,
+            "free": False, "generation_supported": False,
+            "note": "The current official LTX-2.5 image-to-video route is hosted/API based. No verified free local Kaggle inference package is included here.",
         },
         {
-            "id": "ltx_video_i2v",
-            "name": "LTX-Video I2V",
-            "status": "planned",
-            "prompt_supported": True,
-            "note": "Not enabled in this build.",
+            "id": "kling_3", "name": "Kling 3.0",
+            "status": "hosted_service_only", "prompt_supported": True,
+            "free": False, "generation_supported": False,
+            "note": "Proprietary hosted generation; no free self-hosted model weights or free unlimited API integration is included.",
+        },
+        {
+            "id": "hailuo", "name": "Hailuo AI (MiniMax)",
+            "status": "hosted_service_only", "prompt_supported": True,
+            "free": False, "generation_supported": False,
+            "note": "Hosted proprietary service. No verified free self-hosted weights/API route is included in this free-only build.",
         },
     ]
 
@@ -162,7 +165,7 @@ async def generate(
 ):
     require_key(x_api_key)
     if model_id != "svd_xt":
-        raise HTTPException(status_code=501, detail="This model is planned, not enabled.")
+        raise HTTPException(status_code=501, detail="This model is not enabled in the free-only Kaggle build. Select Stable Video Diffusion XT.")
     if runtime.PIPELINE is None:
         raise HTTPException(status_code=503, detail="SVD-XT is not loaded in this Kaggle session.")
     if not image.content_type or not image.content_type.startswith("image/"):
