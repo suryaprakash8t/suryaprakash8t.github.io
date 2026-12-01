@@ -20,13 +20,13 @@ Add/enable these three secrets in Kaggle Add-ons → Secrets:
 
 - `AI_VIDEO_API_KEY`
 - `HF_TOKEN` (optional for public model access; recommended if you have access)
-- `GITHUB_TOKEN` (fine-grained token for this repository with Contents: Read and write)
+- `GITHUB_TOKEN` (optional; fine-grained token for this repository with Contents: Read and write; without it, update the tunnel JSON manually)
 
 Never paste secret values into notebook code, GitHub, or chat.
 
 ## 4. Run the notebook
 
-Run the eight phases in order, one cell at a time. Phase 5 downloads and loads SVD-XT and may take a long time. Phase 7 creates or reuses a Cloudflare Quick Tunnel and updates `site/tunnel-config.json` through the GitHub API. Phase 8 checks the local API.
+Run the eight phases in order, one cell at a time. Phase 5 downloads and loads SVD-XT and may take a long time. Phase 7 creates or reuses a Cloudflare Quick Tunnel. If `GITHUB_TOKEN` is configured, it updates `site/tunnel-config.json` through the GitHub API; otherwise, copy the printed JSON into that file in GitHub and commit it manually. Phase 8 checks the local API.
 
 A Cloudflare HTTP 429 is an external rate limit, not a Python syntax error. Do not repeatedly rerun Phase 7; wait before a single retry.
 

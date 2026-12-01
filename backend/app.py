@@ -5,6 +5,8 @@ import os
 import uuid
 import subprocess
 import shutil
+import secrets
+import json
 
 import psutil
 import torch
@@ -14,8 +16,10 @@ from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from . import runtime
+from .model_registry import MODEL_REGISTRY
+from .postprocess import make_delivery
 
-BASE = Path("/kaggle/working/AI_Video_Studio")
+BASE = Path(os.environ.get("AI_STUDIO_BASE", "/kaggle/working/AI_Video_Studio"))
 UPLOADS = BASE / "uploads"
 OUTPUTS = BASE / "outputs"
 UPLOADS.mkdir(parents=True, exist_ok=True)
@@ -26,18 +30,34 @@ jobs = {}
 jobs_lock = Lock()
 generation_lock = Lock()
 
-app = FastAPI(title="AI Video Studio API", version="2.1.0")
+app = FastAPI(title="AI Video Studio API", version="2.0.0")
+# Set AI_STUDIO_ALLOWED_ORIGINS="https://<user>.github.io" to restrict browser access to your site.
+_origins = [o.strip() for o in os.environ.get("AI_STUDIO_ALLOWED_ORIGINS", "*").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=_origins or ["*"],
     allow_credentials=False,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 
+async def read_limited(upload: UploadFile, limit: int, label: str) -> bytes:
+    """Read an upload in chunks and stop as soon as the size limit is exceeded."""
+    chunks, total = [], 0
+    while True:
+        chunk = await upload.read(1024 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > limit:
+            raise HTTPException(413, f"{label} must be {limit // (1024 * 1024)} MB or smaller.")
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
 def require_key(x_api_key: str = Header(default="")):
-    if not API_KEY or x_api_key != API_KEY:
+    if not API_KEY or not secrets.compare_digest(x_api_key.encode(), API_KEY.encode()):
         raise HTTPException(status_code=401, detail="Missing or invalid X-API-Key.")
 
 
@@ -51,44 +71,14 @@ def health():
 
 
 @app.get("/api/models")
-def models():
-    """Honest free-only catalogue for the current Kaggle T4 x2 deployment."""
-    return [
-        {
-            "id": "svd_xt", "name": "Stable Video Diffusion XT",
-            "status": "available", "prompt_supported": False,
-            "free": True, "generation_supported": True,
-            "note": "Enabled on this Kaggle backend. Image-conditioned; text prompts are saved as notes only.",
-        },
-        {
-            "id": "wan22_ti2v_5b", "name": "Wan 2.2 TI2V-5B",
-            "status": "not_enabled_hardware", "prompt_supported": True,
-            "free": True, "generation_supported": False,
-            "note": "Open-weight model, but its published single-GPU memory guidance exceeds one T4. Multi-T4/offload compatibility has not been proven in this project. Not selectable for generation.",
-        },
-        {
-            "id": "ltx25", "name": "LTX-2.5",
-            "status": "not_enabled", "prompt_supported": True,
-            "free": False, "generation_supported": False,
-            "note": "The current official LTX-2.5 image-to-video route is hosted/API based. No verified free local Kaggle inference package is included here.",
-        },
-        {
-            "id": "kling_3", "name": "Kling 3.0",
-            "status": "hosted_service_only", "prompt_supported": True,
-            "free": False, "generation_supported": False,
-            "note": "Proprietary hosted generation; no free self-hosted model weights or free unlimited API integration is included.",
-        },
-        {
-            "id": "hailuo", "name": "Hailuo AI (MiniMax)",
-            "status": "hosted_service_only", "prompt_supported": True,
-            "free": False, "generation_supported": False,
-            "note": "Hosted proprietary service. No verified free self-hosted weights/API route is included in this free-only build.",
-        },
-    ]
+def models(x_api_key: str = Header(default="")):
+    require_key(x_api_key)
+    return MODEL_REGISTRY
 
 
 @app.get("/api/system")
-def system():
+def system(x_api_key: str = Header(default="")):
+    require_key(x_api_key)
     vm = psutil.virtual_memory()
     data = {
         "timestamp": datetime.now().astimezone().isoformat(),
@@ -97,6 +87,7 @@ def system():
         "ram_used_gb": round((vm.total - vm.available) / 1024**3, 2),
         "ram_available_gb": round(vm.available / 1024**3, 2),
         "disk_free_gb": round(shutil.disk_usage(str(BASE)).free / 1024**3, 2),
+        "disk_total_gb": round(shutil.disk_usage(str(BASE)).total / 1024**3, 2),
         "gpus": [],
     }
     if torch.cuda.is_available():
@@ -113,7 +104,7 @@ def system():
     return data
 
 
-def run_generation(job_id, image_path, steps, motion, seed):
+def run_generation(job_id, image_path, steps, motion, seed, resolution="720p", duration_seconds=5.0):
     with jobs_lock:
         jobs[job_id]["status"] = "queued"
         jobs[job_id]["message"] = "Waiting for GPU"
@@ -125,6 +116,7 @@ def run_generation(job_id, image_path, steps, motion, seed):
             jobs[job_id]["message"] = "Generating with SVD-XT"
         try:
             out = OUTPUTS / f"{job_id}.mp4"
+            native_out = OUTPUTS / f"{job_id}_native.mp4"
 
             def report_progress(percent):
                 with jobs_lock:
@@ -134,12 +126,13 @@ def run_generation(job_id, image_path, steps, motion, seed):
 
             runtime.generate_svd(
                 image_path,
-                str(out),
+                str(native_out),
                 steps,
                 motion,
                 seed,
                 progress_callback=report_progress,
             )
+            make_delivery(str(native_out), str(out), resolution, duration_seconds)
             with jobs_lock:
                 jobs[job_id].update(
                     status="completed",
@@ -161,11 +154,17 @@ async def generate(
     steps: int = Form(10),
     motion: int = Form(127),
     seed: int = Form(42),
+    resolution: str = Form("720p"),
+    duration_seconds: float = Form(5.0),
     x_api_key: str = Header(default=""),
 ):
     require_key(x_api_key)
     if model_id != "svd_xt":
-        raise HTTPException(status_code=501, detail="This model is not enabled in the free-only Kaggle build. Select Stable Video Diffusion XT.")
+        raise HTTPException(status_code=501, detail="This model is not enabled in this Kaggle build. Check /api/models for its actual status.")
+    if resolution not in {"native", "720p"}:
+        raise HTTPException(status_code=400, detail="SVD-XT supports native or 720p-class post-processing.")
+    if duration_seconds not in {3.57, 5.0}:
+        raise HTTPException(status_code=400, detail="SVD-XT delivery duration must be native (~3.57s) or 5 seconds.")
     if runtime.PIPELINE is None:
         raise HTTPException(status_code=503, detail="SVD-XT is not loaded in this Kaggle session.")
     if not image.content_type or not image.content_type.startswith("image/"):
@@ -180,14 +179,16 @@ async def generate(
     if ext not in {".png", ".jpg", ".jpeg", ".webp"}:
         ext = ".png"
 
-    content = await image.read()
-    if len(content) > 20 * 1024 * 1024:
-        raise HTTPException(status_code=413, detail="Image must be 20 MB or smaller.")
+    content = await read_limited(image, 20 * 1024 * 1024, "Image")
 
     image_path = UPLOADS / f"{job_id}{ext}"
     image_path.write_bytes(content)
 
     with jobs_lock:
+        if len(jobs) >= 200:  # keep memory bounded
+            for old in sorted(jobs, key=lambda k: jobs[k].get("created_at", ""))[:50]:
+                if jobs[old].get("status") in {"completed", "failed"}:
+                    jobs.pop(old, None)
         jobs[job_id] = {
             "status": "queued",
             "progress": 0,
@@ -195,11 +196,13 @@ async def generate(
             "prompt_note": prompt[:2000],
             "steps_requested": requested_steps,
             "steps_used": actual_steps,
+            "resolution": resolution,
+            "duration_seconds": duration_seconds,
             "created_at": datetime.now(timezone.utc).isoformat(),
         }
 
     background_tasks.add_task(
-        run_generation, job_id, str(image_path), actual_steps, motion, seed
+        run_generation, job_id, str(image_path), actual_steps, motion, seed, resolution, duration_seconds
     )
     return {
         "job_id": job_id,
@@ -209,10 +212,22 @@ async def generate(
     }
 
 
+@app.get("/api/jobs")
+def list_jobs(limit: int = 50, x_api_key: str = Header(default="")):
+    """Newest-first list of generation jobs held in memory (resets when the backend restarts)."""
+    require_key(x_api_key)
+    limit = max(1, min(limit, 200))
+    with jobs_lock:
+        items = [{"job_id": jid, **item} for jid, item in jobs.items()]
+    items.sort(key=lambda j: j.get("created_at", ""), reverse=True)
+    return items[:limit]
+
+
 # These two GET routes remain compatible with the existing static website.
 # Job IDs are random 128-bit values; do not publish them or share private outputs.
 @app.get("/api/jobs/{job_id}")
-def job_status(job_id: str):
+def job_status(job_id: str, x_api_key: str = Header(default="")):
+    require_key(x_api_key)
     with jobs_lock:
         item = jobs.get(job_id)
         if not item:
@@ -237,9 +252,7 @@ async def editor_upload(file: UploadFile = File(...), x_api_key: str = Header(de
     ext = Path(file.filename).suffix.lower()
     if ext not in {".mp4", ".mov", ".mkv", ".webm"}:
         raise HTTPException(400, "Unsupported video format.")
-    content = await file.read()
-    if len(content) > 500 * 1024 * 1024:
-        raise HTTPException(413, "Video must be 500 MB or smaller.")
+    content = await read_limited(file, 500 * 1024 * 1024, "Video")
     name = f"edit_{uuid.uuid4().hex[:12]}{ext}"
     (UPLOADS / name).write_bytes(content)
     return {"filename": name}
@@ -269,6 +282,22 @@ def run_ffmpeg(args):
         raise HTTPException(400, result.stderr[-1500:])
 
 
+def probe(path):
+    """Return (duration_seconds, has_audio) for a media file, or raise 400."""
+    if not shutil.which("ffprobe"):
+        raise HTTPException(503, "ffprobe is not installed.")
+    r = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration:stream=codec_type",
+         "-of", "json", str(path)], capture_output=True, text=True)
+    try:
+        info = json.loads(r.stdout)
+        dur = float(info["format"]["duration"])
+    except Exception:
+        raise HTTPException(400, "File is not a readable video.")
+    has_audio = any(st.get("codec_type") == "audio" for st in info.get("streams", []))
+    return dur, has_audio
+
+
 def input_video(name):
     safe = Path(name).name
     path = UPLOADS / safe
@@ -283,6 +312,9 @@ def input_video(name):
 def trim_video(req: TrimRequest, x_api_key: str = Header(default="")):
     require_key(x_api_key)
     src = input_video(req.filename)
+    src_duration, _ = probe(src)
+    if req.start >= src_duration:
+        raise HTTPException(400, f"Start time ({req.start}s) is beyond the end of the clip ({src_duration:.2f}s).")
     out = OUTPUTS / f"trim_{uuid.uuid4().hex[:12]}.mp4"
     run_ffmpeg([
         "-ss", str(req.start), "-i", str(src), "-t", str(req.duration),
@@ -312,14 +344,34 @@ def resize_video(req: ResizeRequest, x_api_key: str = Header(default="")):
 def merge_videos(req: MergeRequest, x_api_key: str = Header(default="")):
     require_key(x_api_key)
     paths = [input_video(name) for name in req.filenames]
-    listing = UPLOADS / f"concat_{uuid.uuid4().hex[:12]}.txt"
-    listing.write_text("".join(f"file '{p.as_posix()}'\n" for p in paths))
+    # Clips may differ in size / frame rate / audio. Stream-copy concat silently produces
+    # corrupt output in that case, so normalise every clip to 1280x720, 30 fps, AAC first.
+    tmp = []
     out = OUTPUTS / f"merge_{uuid.uuid4().hex[:12]}.mp4"
+    listing = UPLOADS / f"concat_{uuid.uuid4().hex[:12]}.txt"
     try:
-        run_ffmpeg([
-            "-f", "concat", "-safe", "0", "-i", str(listing),
-            "-c", "copy", "-movflags", "+faststart", str(out),
-        ])
+        for p in paths:
+            _, has_audio = probe(p)
+            norm = UPLOADS / f"norm_{uuid.uuid4().hex[:12]}.mp4"
+            tmp.append(norm)
+            args = ["-i", str(p)]
+            if not has_audio:
+                args += ["-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo"]
+            args += [
+                "-vf", "scale=1280:720:force_original_aspect_ratio=decrease,"
+                       "pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30,format=yuv420p",
+                "-map", "0:v:0", "-map", "0:a:0" if has_audio else "1:a:0",
+                "-c:v", "libx264", "-preset", "veryfast", "-c:a", "aac", "-ar", "44100", "-ac", "2",
+            ]
+            if not has_audio:
+                args += ["-shortest"]
+            args += [str(norm)]
+            run_ffmpeg(args)
+        listing.write_text("".join(f"file '{t.as_posix()}'\n" for t in tmp))
+        run_ffmpeg(["-f", "concat", "-safe", "0", "-i", str(listing),
+                    "-c", "copy", "-movflags", "+faststart", str(out)])
     finally:
         listing.unlink(missing_ok=True)
+        for t in tmp:
+            t.unlink(missing_ok=True)
     return {"filename": out.name, "url": f"/api/files/{out.name}"}

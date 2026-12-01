@@ -26,11 +26,8 @@ Not validated in this environment:
 A successful static validation is not a guarantee of live end-to-end execution. Run the notebook phases in Kaggle and report any runtime output for further repair.
 
 
-Free-only revision (2026-11-26):
-- Replaced misleading planned-model list with an explicit free-only model capability catalogue.
-- SVD-XT remains the only generation endpoint; all other model IDs are rejected rather than silently routed to SVD-XT.
-- Website selector now clearly disables models without a verified free Kaggle route.
-- Added free-only model status documentation.
-- Made optional Hugging Face login failures non-fatal so an invalid optional token does not prevent an anonymous public model download attempt.
-
-No new image-to-video model was live-tested here. The free-only revision does not claim Wan 2.2, LTX-2.5, Kling 3.0, or Hailuo generation works.
+## December 1, 2026 upgrade package
+- Added model registry with truthful readiness states for SVD-XT, Wan 2.2, LTX-2.5, Kling 3.0 and MiniMax/Hailuo.
+- Added SVD-XT delivery post-processing target (720p-class upscale / 5-second retiming).
+- Added separate no-download model preflight notebook and account/setup guides.
+- Hosted providers remain disabled pending credentials, provider configuration and paid test approval. Wan/LTX remain disabled due current Kaggle hardware/storage constraints.

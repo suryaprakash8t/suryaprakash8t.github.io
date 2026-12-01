@@ -1,81 +1,33 @@
-# AI Video Studio
+# AI Video Studio — audited upgrade package
 
-A GitHub Pages dashboard with a Kaggle GPU backend for image-to-video generation and basic video editing.
+Based on your uploaded GitHub Pages project and Kaggle notebook. Existing dark website, FastAPI backend, editor, Pages workflow and Kaggle startup notebook are retained. The uploaded notebook is included unchanged as `kaggle/AI_Video_Studio_Kaggle_original_upload.ipynb`.
 
-## Current capability status
+## Model truth
+- SVD-XT: existing local integration retained. The uploaded notebook's saved run output shows model loaded, backend health passed, two T4 GPUs at 14.56 GiB each, RAM 31.35 GiB and free disk 15.3 GiB. This is prior-run evidence, not a fresh test of this ZIP.
+- Wan 2.2 TI2V-5B: blocked. Official single-GPU example requires 24 GiB; each T4 has 14.56 GiB. GPU VRAM is not pooled by merely having two cards.
+- LTX-2.5: blocked locally. Official model component set is about 66 GiB; uploaded run showed 15.3 GiB free disk. Each T4 is 14.56 GiB.
+- Kling 3.0: hosted API; needs developer account, API key and paid resource units. Not connected or tested here.
+- MiniMax/Hailuo: hosted API; needs account, key and paid quota. Exact model/region/API contract must be checked in current account docs before enabling. Not connected or tested here.
 
-- **SVD-XT image-to-video:** integrated. It generates 25 frames. The dashboard uses a 5–10 step setting for a faster first test.
-- **CogVideoX-5B I2V, Wan 2.1 I2V, LTX-Video I2V:** planned only; they are not implemented or selectable as working models yet.
-- **Video editor:** upload clips, preview the original locally, trim by start/end time, resize to 480p/720p/1080p or custom dimensions, join selected clips, preview the result and download MP4.
-- **System dashboard:** CPU, RAM, free disk, GPU count and VRAM status from the Kaggle backend.
+## Selected SVD-XT preset
+Model SVD-XT; prompt stored as note only; 720p-class upscale and 5-second retiming/interpolation are post-processing targets. Native output is 25 frames (~3.57 sec at 7 fps). SVD-XT is not prompt-conditioned.
 
-SVD-XT does not understand text prompts. The prompt field is a note and does not control its output.
+## Included
+- Original project source and original uploaded Kaggle notebook
+- Model registry and hardware readiness states
+- SVD-XT 720p / 5-second FFmpeg delivery helper
+- Separate safe Kaggle model preflight notebook (no downloads)
+- Account/API setup, test and deployment guides
+- Official source index
 
-## Project structure
+## Setup
+1. Extract ZIP.
+2. Review diff and duplicate your original Kaggle notebook.
+3. Follow `docs/ACCOUNT_AND_SECRET_SETUP.md`.
+4. Run existing Kaggle phases 1–8.
+5. Run `kaggle/MODEL_PREFLIGHT_ONLY.ipynb`.
+6. Test SVD-XT native and post-processed MP4.
+7. Deploy GitHub Pages after reviewing changes.
 
-```text
-AI_Video_Studio/
-├── backend/
-│   ├── app.py
-│   ├── runtime.py
-│   └── __init__.py
-├── kaggle/
-│   └── AI_Video_Studio_Kaggle.ipynb
-├── site/
-│   ├── index.html
-│   └── tunnel-config.json
-├── .github/workflows/deploy-pages.yml
-├── requirements-kaggle.txt
-└── README.md
-```
-
-## Publish the website
-
-1. Extract this ZIP.
-2. Open your existing local repository folder: `D:\AI VIDEO STUDIO\AI_Video_Studio_Starter`.
-3. Copy the extracted project contents into that repository root, replacing files when Windows asks. Do not create an extra nested `AI_Video_Studio` folder.
-4. Open GitHub Desktop, review the changed files, enter a summary such as `Repair AI Video Studio project`, then commit and push.
-5. In GitHub, confirm `backend/`, `kaggle/`, `site/`, `.github/`, and `requirements-kaggle.txt` are directly visible at repository root.
-6. Wait for the GitHub Pages Actions workflow to finish, then open `https://suryaprakash8t.github.io/`.
-
-Do not publish API keys or Hugging Face/GitHub tokens. `site/tunnel-config.json` contains only the public Cloudflare API URL.
-
-## Start the Kaggle backend
-
-1. Open `kaggle/AI_Video_Studio_Kaggle.ipynb` in Kaggle.
-2. Select GPU T4 x2 and enable Internet.
-3. Confirm Kaggle Secrets are named `AI_VIDEO_API_KEY`, `HF_TOKEN`, and `GITHUB_TOKEN`, and notebook access is enabled. Never paste secret values into the notebook.
-4. Run the eight Kaggle phases in order. Phase 5 downloads/loads SVD-XT; the first run can take a while.
-5. Phase 7 starts the Cloudflare Quick Tunnel and updates the public `site/tunnel-config.json`.
-6. Refresh the website. The tunnel URL should populate automatically. Enter the same value stored in the Kaggle `AI_VIDEO_API_KEY` secret in the password field and click **Connect & refresh status**. Do not put the key in GitHub files.
-7. Keep Kaggle running while using the website. A new Kaggle session creates a new tunnel URL.
-
-## Easy editor workflow
-
-1. Open **Easy video editor** and choose one or more video files.
-2. Click **Add selected videos**.
-3. Select the clip you want to edit.
-4. For trimming, enter the start and end time in seconds, then click **Trim selected clip**.
-5. For resizing, choose 480p, 720p, 1080p, or Custom, then click **Resize selected clip**.
-6. To join clips, tick at least two clips and click **Join selected clips**.
-7. Preview the result and click **Download edited MP4**.
-
-The editor previews uploaded originals locally in your browser and keeps the uploaded originals unchanged. Joining is most reliable when source clips have matching codecs, frame rates and dimensions. If joining fails, resize/re-encode clips to the same preset first.
-
-## Important limits
-
-- Kaggle sessions are temporary. Download important videos before stopping the session.
-- Two T4 GPUs do not combine into one 30 GB GPU; each has separate VRAM.
-- The SVD-XT pipeline uses the GPU/offload configuration in `backend/runtime.py`. Actual generation time depends on the image, hardware availability and current Kaggle limits.
-- The first working milestone is SVD-XT. The other three models require separate implementation and GPU validation.
-
-
-## Free-only model availability (2026-11-26)
-
-This release deliberately enables **SVD-XT only** for free generation on the existing Kaggle T4 x2 setup. The model selector also lists the requested models with honest availability notes:
-
-- Wan 2.2 TI2V-5B: open weights, but not enabled because this project's T4 x2 multi-GPU/offload path has not been validated.
-- LTX-2.5: no verified free local Kaggle inference route is included.
-- Kling 3.0 and Hailuo: proprietary hosted services; this free-only build does not call paid APIs.
-
-No API credit purchases are required or triggered by this build. Do not interpret a model being listed as proof that it can generate.
+## Validation disclosure
+Static Python compilation, notebook JSON and code syntax, and required project paths are checked during packaging. No live Kaggle generation, public tunnel, GitHub Pages deploy or paid provider API call is claimed. See `docs/TEST_AND_DEPLOY.md`.
