@@ -1,347 +1,114 @@
 <!doctype html>
 <html lang="en" data-theme="dark">
-<head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI Video Studio</title>
-<style>
-:root{--bg:#070b18;--side:#0a1020;--panel:#0e1628;--panel2:#121c33;--line:#22304d;--muted:#8fa0bf;--text:#eef3ff;--accent:#7c5cff;--accent2:#3b82f6;--good:#35d19a;--goodbg:#0f3328;--warn:#f3b95f;--warnbg:#3b2c14;--bad:#ff7a7a;--badbg:#3d1a1f;--input:#09101f;--shadow:0 10px 36px #0006}
-html[data-theme=light]{--bg:#f2f5fb;--side:#fff;--panel:#fff;--panel2:#f5f7fd;--line:#dbe2f0;--muted:#5d6b88;--text:#111a2e;--goodbg:#dcf7ec;--good:#0b8a60;--warnbg:#fff0d6;--warn:#9a6200;--badbg:#ffe3e3;--bad:#b42323;--input:#fff;--shadow:0 8px 24px #1a2a4a14}
-*{box-sizing:border-box}html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 Inter,system-ui,"Segoe UI",sans-serif;display:flex}
-svg{width:1.25em;height:1.25em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
-button,input,select,textarea{font:inherit;color:inherit}
-/* sidebar */
-aside.side{width:250px;flex:none;background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;padding:20px 14px;position:sticky;top:0;height:100vh}
-.brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.4px;font-size:18px;line-height:1.1;padding:4px 8px 22px}
-.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:grid;place-items:center;color:#fff}
-nav{display:flex;flex-direction:column;gap:4px}
-nav button{display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;border-radius:11px;background:none;color:var(--muted);cursor:pointer;text-align:left;font-weight:600}
-nav button:hover{background:var(--panel2);color:var(--text)}
-nav button.on{background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff;box-shadow:0 6px 20px #5b4bff44}
-.promo{margin-top:auto;border:1px solid var(--accent);border-radius:14px;padding:16px;text-align:center;background:var(--panel2)}
-.promo b{display:block;margin-bottom:4px}.promo small{color:var(--muted);display:block;margin-bottom:12px}
-.ver{color:var(--muted);font-size:12px;padding:14px 8px 0}
-/* main */
-.wrap{flex:1;min-width:0;display:flex;flex-direction:column}
-header.top{display:flex;align-items:center;gap:14px;padding:20px 28px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-header.top h1{margin:0;font-size:24px;letter-spacing:-.5px}
-.sp{flex:1}
-.badge{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:999px;font-size:13px;font-weight:600;background:var(--warnbg);color:var(--warn)}
-.badge::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
-.badge.good{background:var(--goodbg);color:var(--good)}.badge.bad{background:var(--badbg);color:var(--bad)}
-.badge.plain::before{display:none}
-.iconbtn{border:1px solid var(--line);background:var(--panel);border-radius:10px;width:40px;height:40px;display:grid;place-items:center;cursor:pointer}
-main{padding:24px 28px 40px;max-width:1360px;width:100%}
-.view{display:none}
-body[data-view=dashboard] #v-dashboard,body[data-view=create] #v-create,body[data-view=editor] #v-editor,body[data-view=models] #v-models,body[data-view=jobs] #v-jobs,body[data-view=settings] #v-settings{display:block}
-.cols{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:22px;align-items:start}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow);margin-bottom:22px}
-.card h2{display:flex;align-items:center;gap:10px;font-size:17px;margin:0 0 16px}
-.card h3{font-size:15px;margin:22px 0 6px}
-.muted{color:var(--muted)}.small{font-size:13px}
-label{display:block;font-size:13px;color:var(--muted);margin:12px 0 5px;font-weight:600}
-input[type=text],input[type=password],input[type=number],select,textarea{width:100%;background:var(--input);border:1px solid var(--line);border-radius:10px;padding:11px 12px}
-textarea{min-height:84px;resize:vertical}
-input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;border:0;border-radius:11px;padding:12px 18px;font-weight:700;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent2));color:#fff}
-.btn.sec{background:var(--panel2);border:1px solid var(--line);color:var(--text)}
-.btn.block{width:100%;padding:15px;font-size:16px;margin-top:16px}
-a.btn{text-decoration:none}.btn:disabled{opacity:.5;cursor:not-allowed}
-.notice{font-size:12.5px;color:var(--warn);background:var(--warnbg);padding:10px 12px;border-radius:9px;margin:10px 0}
-/* upload */
-.drop{display:flex;gap:18px;align-items:center;border:1.5px dashed var(--line);border-radius:14px;padding:14px;background:var(--panel2)}
-.drop img{width:200px;max-width:42%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;background:#000;display:none}
-.drop.has img{display:block}.drop .ph{width:200px;max-width:42%;aspect-ratio:16/9;border-radius:10px;display:grid;place-items:center;color:var(--muted);background:var(--input)}.drop.has .ph{display:none}
-.ok{color:var(--good);font-weight:700}
-/* models */
-.mlist{border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.mrow{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer}
-.mrow:last-child{border:0}.mrow.sel{background:var(--panel2)}.mrow.off{cursor:not-allowed;opacity:.8}
-.mrow input{accent-color:var(--accent);width:17px;height:17px;margin:0}
-.mrow .nm{flex:1}.mrow .nm small{display:block;color:var(--muted)}
-.pill{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--panel2);color:var(--muted);white-space:nowrap}
-.pill.good{background:var(--goodbg);color:var(--good)}.pill.warn{background:var(--warnbg);color:var(--warn)}.pill.bad{background:var(--badbg);color:var(--bad)}
-/* status */
-.gpu{display:flex;align-items:center;gap:14px;padding:13px;border:1px solid var(--line);border-radius:12px;margin-bottom:10px;background:var(--panel2)}
-.gpu b{display:block}.bar{height:8px;background:var(--input);border:1px solid var(--line);border-radius:9px;overflow:hidden;margin-top:6px}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--good),var(--accent2));width:0;transition:width .4s}
-.meter{margin:14px 0}.meter .t{display:flex;justify-content:space-between;font-size:14px}
-.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.tile{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px}.tile small{color:var(--muted)}.tile b{display:block;font-size:19px}
-video{width:100%;max-height:440px;background:#000;border-radius:12px;display:block}
-.empty{display:grid;place-items:center;min-height:150px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);text-align:center;padding:16px}
-progress{width:100%;height:10px;accent-color:var(--accent);margin-top:14px}
-/* tables / grids */
-.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px}
-.mgrid .card{margin:0}
-table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
-.merge-item{display:flex;gap:9px;align-items:center;padding:5px 0}.merge-item input{width:auto;margin:0}.merge-item label{margin:0;color:var(--text);word-break:break-all}
-#log{margin-top:14px;font-size:13px;color:var(--bad);white-space:pre-wrap;word-break:break-word}
-#toast{position:fixed;right:20px;bottom:20px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:10px;padding:12px 16px;box-shadow:var(--shadow);max-width:360px;display:none;z-index:9}
-#toast.bad{border-left-color:var(--bad)}#toast.good{border-left-color:var(--good)}
-.adv{display:none}body[data-view=create] .adv{display:block}
-@media(max-width:1000px){.cols{grid-template-columns:1fr}}
-@media(max-width:800px){
- body{flex-direction:column}
- aside.side{width:100%;height:auto;position:static;flex-direction:row;align-items:center;padding:10px 12px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line)}
- .brand{padding:0 10px 0 0}.brand span{display:none}nav{flex-direction:row}nav button{padding:10px 12px;white-space:nowrap}nav button span{display:none}
- .promo,.ver{display:none}.row{grid-template-columns:1fr}header.top,main{padding-left:16px;padding-right:16px}.drop{flex-direction:column;align-items:stretch}.drop img,.drop .ph{max-width:100%;width:100%}
-}
-</style></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Video Studio</title><link rel="stylesheet" href="css/app.css"></head>
 <body data-view="dashboard">
+
+<div id="login"><div class="login-card">
+ <div class="logo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></div>
+ <h1>AI Video Studio</h1><div class="muted small">Sign in to your Kaggle GPU backend.</div>
+ <form id="loginForm" autocomplete="off">
+  <label for="loginUrl">Backend URL (Cloudflare tunnel)</label><input id="loginUrl" type="url" placeholder="https://xxxx.trycloudflare.com" required>
+  <label for="loginPw">Password</label><input id="loginPw" type="password" autocomplete="current-password" required>
+  <button class="btn block" id="loginBtn" type="submit">Sign in</button>
+ </form>
+ <div id="loginMsg"></div>
+ <div class="small muted" style="margin-top:8px"><a href="#" id="refreshUrl">Look for the latest tunnel URL</a> · The password is the <b>STUDIO_PASSWORD</b> secret you set in Kaggle. It is never stored in this browser.</div>
+</div></div>
+
 <aside class="side">
  <div class="brand"><div class="logo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></div><span>AI VIDEO<br>STUDIO</span></div>
  <nav id="nav">
-  <button data-go="dashboard" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></button>
+  <button data-go="dashboard"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></button>
   <button data-go="create"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span>Create Video</span></button>
   <button data-go="editor"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg><span>Video Editor</span></button>
   <button data-go="models"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7zM12 12l9-5M12 12v10M12 12L3 7"/></svg><span>Model Library</span></button>
   <button data-go="jobs"><svg viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg><span>Jobs</span></button>
-  <button data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
+  <button data-go="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg><span>Settings</span></button>
  </nav>
- <div class="promo"><b>AI Video Studio</b><small>Turn images into video with your Kaggle GPU.</small><button class="btn" data-go="settings" style="padding:10px 18px">Connect backend →</button></div>
- <div class="ver">v2.0.0 · Powered by Kaggle</div>
+ <div class="promo"><b>Tip</b>Generate clips with <b>Create Video</b>, then arrange them in the <b>Video Editor</b> and export one MP4.</div>
+ <div class="ver">v3.0 · Powered by Kaggle</div>
 </aside>
 
 <div class="wrap">
-<header class="top">
- <h1 id="title">Create your video</h1><span id="connection" class="badge">Backend not connected</span><div class="sp"></div>
- <button class="iconbtn" id="theme" title="Toggle light / dark theme" aria-label="Toggle theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
-</header>
+<header class="top"><h1 id="title">Dashboard</h1><span id="connection" class="badge">Not connected</span><div class="sp"></div>
+ <button class="iconbtn" id="theme" title="Toggle light/dark theme" aria-label="Toggle theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+ <button class="iconbtn" id="logout" title="Sign out">Sign out</button></header>
+<div id="netbanner"><span id="netmsg"></span><button class="btn sm" id="netfix">Look for new URL</button></div>
 <main>
 
-<!-- DASHBOARD + CREATE -->
 <section class="view" id="v-dashboard"><div class="cols"><div id="slotCreate"></div><div>
- <div class="card"><h2><svg viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>System Status <span class="sp"></span><span id="sysbadge" class="badge plain">Offline</span></h2>
-  <div id="gpuList"><div class="empty">Connect the backend to see GPUs.</div></div>
+ <div class="card"><h2>System status <span class="sp"></span><span id="sysbadge" class="badge plain">Offline</span></h2>
+  <div id="gpuList"><div class="empty">Sign in to see GPUs.</div></div>
   <div class="meter"><div class="t"><span>RAM usage</span><b id="ramTxt">—</b></div><div class="bar"><i id="ramBar"></i></div></div>
   <div class="meter"><div class="t"><span>Disk used</span><b id="diskTxt">—</b></div><div class="bar"><i id="diskBar"></i></div></div>
-  <div class="tiles"><div class="tile"><small>CPU load</small><b id="cpu">—</b></div><div class="tile"><small>Model</small><b id="modelState">—</b></div></div>
- </div>
- <div class="card"><h2><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/></svg>Latest Output <span class="sp"></span><a href="#" data-go="jobs" class="small" style="color:var(--accent)">View all →</a></h2>
-  <div id="latest"><div class="empty">No finished videos yet.</div></div>
- </div></div></div></section>
+  <div class="tiles"><div class="tile"><small>CPU load</small><b id="cpu">—</b></div><div class="tile"><small>Loaded model</small><b id="loadedModel" style="font-size:14px">—</b></div></div></div>
+ <div class="card"><h2>Latest output <span class="sp"></span><a href="#" data-go="jobs" class="small">View all →</a></h2><div id="latest"><div class="empty">No finished videos yet.</div></div></div>
+</div></div></section>
 
-<section class="view" id="v-create"><div class="cols"><div id="createMount"></div><div class="card"><h2>Tips</h2><p class="muted">SVD-XT turns one image into a 25-frame clip (~3.57 s at 7 fps). 720p and 5 seconds are post-processing (upscale + FFmpeg retiming), not native model output.</p><p class="muted">Only one generation runs at a time on the GPU; extra jobs wait in the queue. Watch them on the <a href="#" data-go="jobs" style="color:var(--accent)">Jobs</a> page.</p><div id="latest2"></div></div></div></section>
+<section class="view" id="v-create"><div class="cols"><div id="createMount"></div><div class="card"><h2>Tips</h2>
+ <p class="muted small">Only <b>one</b> generation runs at a time on the GPU; extra jobs wait in the queue. Watch them on <a href="#" data-go="jobs">Jobs</a>.</p>
+ <p class="muted small">Models marked <span class="pill warn">Untested</span> have never completed a real generation on this backend. The first run downloads the weights and can take a long time. A model becomes <span class="pill good">Ready</span> only after a real clip succeeds.</p>
+ <p class="muted small">720p / "stretch to N seconds" are FFmpeg post-processing, not native model output.</p><div id="latest2"></div></div></div></section>
 
-<!-- the create form lives here and is moved between Dashboard and Create -->
 <div id="createCard" class="card">
- <h2><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>Input image</h2>
- <div class="drop" id="drop"><div class="ph">No image</div><img id="imgPrev" alt="Selected source image"><div><div id="imgState" class="muted">Choose a PNG, JPG or WebP (max 20 MB).</div><div id="imgName" style="font-weight:600"></div><div id="imgDim" class="muted small"></div><input id="image" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="btn sec" id="pick" style="margin-top:10px">Choose image</button></div></div>
- <h2 style="margin-top:22px"><svg viewBox="0 0 24 24"><path d="M12 2l9 5v10l-9 5-9-5V7z"/></svg>Select model</h2>
- <div class="mlist" id="modelList"></div>
- <label for="prompt">Prompt (note for SVD-XT)</label><textarea id="prompt" placeholder="Describe the motion you want. SVD-XT will not interpret this text."></textarea>
- <div class="small muted">SVD-XT does not use text prompts; this is saved as a note only.</div>
- <div class="row"><div><label for="resolution">Delivery resolution</label><select id="resolution"><option value="native">Native model output</option><option value="720p" selected>720p (upscale)</option></select></div><div><label for="duration">Delivery duration</label><select id="duration"><option value="3.57">Native ~3.57 sec</option><option value="5" selected>5 seconds (post-process)</option></select></div></div>
- <div class="adv"><div class="row"><div><label for="steps">Inference steps (5–10)</label><input id="steps" type="number" min="5" max="10" value="10"></div><div><label for="motion">Motion strength (0–255)</label><input id="motion" type="number" min="0" max="255" value="127"></div></div>
- <div class="row"><div><label for="seed">Seed</label><input id="seed" type="number" value="42"></div><div></div></div></div>
- <div class="notice">SVD-XT generates 25 frames (~3.57 s at 7 fps). 720p is an upscale and 5 s is FFmpeg retiming/interpolation.</div>
- <button class="btn block" id="generate"><svg viewBox="0 0 24 24"><path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></svg>Generate Video</button>
- <progress id="progress" value="0" max="100" style="display:none"></progress><div id="jobmsg" class="muted small" style="margin-top:8px"></div>
+ <h2>Input image</h2>
+ <div class="drop" id="drop"><div class="ph">No image</div><img id="imgPrev" alt="Selected source image"><div>
+  <div id="imgState" class="muted">Drop or choose a PNG, JPG or WebP (max 20 MB).</div><div id="imgName" style="font-weight:600"></div><div id="imgDim" class="muted small"></div>
+  <input id="image" type="file" accept="image/png,image/jpeg,image/webp" hidden><button class="btn sec sm" id="pick" style="margin-top:8px">Choose image</button></div></div>
+ <h2 style="margin-top:18px">Select model</h2><div class="mlist" id="modelList"></div><div id="modelNote" class="small muted" style="margin-top:8px"></div>
+ <label for="prompt">Prompt</label><textarea id="prompt" placeholder="Describe the camera movement and what should stay the same."></textarea>
+ <div class="row" style="align-items:center"><button class="btn sec sm" id="assistBtn" type="button">✨ Prompt assistant</button><div id="promptHint" class="tiny muted"></div></div>
+ <div id="assist" class="assist hidden"></div>
+ <div id="negWrap"><label for="negprompt">Negative prompt</label><textarea id="negprompt" style="min-height:52px"></textarea></div>
+ <div class="row"><div><label for="resolution">Resolution</label><select id="resolution"></select></div><div><label for="aspect">Aspect ratio</label><select id="aspect"></select></div></div>
+ <div class="row"><div><label for="frames">Frames</label><select id="frames"></select></div><div><label for="fps">FPS</label><input id="fps" type="number"></div></div>
+ <div id="durLine" class="small muted" style="margin-top:6px"></div>
+ <details id="advanced"><summary>Advanced</summary>
+  <div class="row"><div><label for="steps">Inference steps</label><input id="steps" type="number"></div><div id="guideWrap"><label for="guidance">Guidance</label><input id="guidance" type="number" step="0.1"></div></div>
+  <div class="row"><div><label for="seed">Seed</label><div style="display:flex;gap:6px"><input id="seed" type="number" min="0" value="42"><button class="btn sec sm" id="dice" type="button" title="Random seed">🎲</button></div></div>
+  <div id="motionWrap"><label for="motion">Motion strength <span id="motionVal"></span></label><input id="motion" type="range" min="1" max="255" value="127"></div></div>
+  <label id="lowWrap" style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="lowvram" style="width:auto"> Low-memory mode (slower, uses less GPU memory)</label>
+  <div class="row"><div><label for="postScale">Post-process: scale to</label><select id="postScale"><option value="none">Native size</option><option value="360p">360p</option><option value="480p">480p</option><option value="720p">720p (upscale)</option></select></div>
+  <div><label for="postSeconds">Post-process: stretch to</label><select id="postSeconds"><option value="0">Native length</option><option value="5">5 seconds</option><option value="8">8 seconds</option><option value="10">10 seconds</option></select></div></div>
+  <div class="tiny muted">Scaling and stretching are FFmpeg post-processing, not native model abilities.</div></details>
+ <div id="licenseLine" class="tiny muted" style="margin-top:10px"></div>
+ <button class="btn block" id="generate">✦ Generate video</button>
+ <div id="jobBox" class="hidden"><progress id="progress" value="0" max="100"></progress><div style="display:flex;gap:8px;align-items:center;margin-top:6px"><div id="jobmsg" class="small muted" style="flex:1"></div><button class="btn danger sm" id="cancelJob">Cancel</button></div></div>
 </div>
 
-<!-- EDITOR -->
-<section class="view" id="v-editor"><div class="card" style="max-width:860px">
- <h2><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/></svg>Easy video editor</h2>
- <p class="muted">Add clips → choose an operation → preview → download. Originals are never changed.</p>
- <label for="editfile">Add video clips (select one or more)</label>
- <input id="editfile" type="file" accept="video/mp4,video/quicktime,video/x-matroska,video/webm" multiple>
- <button class="btn sec" id="uploadVideo" style="margin-top:10px">Add selected videos</button>
- <div id="uploadedName" class="muted small" style="margin:8px 0">No clips added yet.</div>
- <h3>1. Choose the clip</h3><select id="editClip"><option value="">Upload a video first</option></select>
- <video id="sourcePreview" controls playsinline style="display:none;margin-top:12px"></video>
- <h3>2. Trim</h3><div class="row"><div><label for="start">Start (seconds)</label><input id="start" type="number" min="0" step=".1" value="0"></div><div><label for="end">End (seconds)</label><input id="end" type="number" min=".1" step=".1" value="5"></div></div>
- <button class="btn sec" id="trim" style="margin-top:12px">Trim selected clip</button>
- <h3>3. Resize</h3><select id="resizePreset"><option value="1280x720">HD 720p (recommended)</option><option value="1920x1080">Full HD 1080p</option><option value="854x480">SD 480p — smaller file</option><option value="custom">Custom size</option></select>
- <div class="row" id="customSize" style="display:none"><div><label for="width">Width</label><input id="width" type="number" min="256" max="1920" value="1280"></div><div><label for="height">Height</label><input id="height" type="number" min="256" max="1080" value="720"></div></div>
- <button class="btn sec" id="resize" style="margin-top:12px">Resize selected clip</button>
- <h3>4. Join clips</h3><div id="mergeList" class="muted small">Add clips to enable joining.</div>
- <button class="btn sec" id="merge" style="margin-top:12px">Join selected clips</button>
- <video id="edited" controls playsinline style="display:none;margin-top:16px"></video><div id="editDownload"></div><div id="editStatus" class="muted small" style="margin-top:8px"></div>
-</div></section>
+<section class="view" id="v-editor">
+ <div class="ed">
+  <div class="panel"><header>Media <span class="sp"></span><button class="btn sm" id="uploadBtn">Upload</button><input id="uploadInput" type="file" multiple hidden accept="video/*,audio/*,image/png,image/jpeg,image/webp,.mkv,.m4a,.flac"></header>
+   <div class="body" id="binBody"><div class="small muted" style="margin-bottom:8px">Drag items onto the timeline, or press ＋. Drop files here to upload.</div>
+    <select id="binFilter" style="margin-bottom:8px"><option value="all">All media</option><option value="video">Videos</option><option value="audio">Audio</option><option value="image">Images</option><option value="generated">AI generated</option></select>
+    <div class="bin" id="bin"></div><div id="upStatus" class="tiny muted" style="margin-top:8px"></div></div></div>
+  <div class="panel preview"><div class="stage"><canvas id="canvas" width="1280" height="720"></canvas></div>
+   <div class="transport"><button class="iconbtn" id="tPlay" title="Play / pause (Space)">▶</button><button class="iconbtn" id="tStart" title="Go to start">⏮</button><span class="tc" id="tc">00:00.0 / 00:00.0</span><span class="sp"></span>
+    <select id="projSize" style="width:auto" title="Canvas size"><option value="1280x720">1280×720 (16:9)</option><option value="1920x1080">1920×1080 (16:9)</option><option value="854x480">854×480 (16:9)</option><option value="720x1280">720×1280 (9:16)</option><option value="1080x1080">1080×1080 (1:1)</option></select>
+    <select id="projFps" style="width:auto" title="Frame rate"><option>24</option><option>25</option><option selected>30</option></select></div></div>
+  <div class="panel"><header>Inspector</header><div class="body insp" id="insp"></div></div>
+  <div class="tl"><div class="tl-toolbar">
+    <button class="iconbtn" id="bUndo" title="Undo (Ctrl+Z)">↶</button><button class="iconbtn" id="bRedo" title="Redo (Ctrl+Y)">↷</button><span class="sep"></span>
+    <button class="iconbtn" id="bSplit" title="Split at playhead (S)">✂ Split</button><button class="iconbtn" id="bDup" title="Duplicate (Ctrl+D)">⧉</button><button class="iconbtn" id="bDel" title="Delete (Del)">🗑</button><span class="sep"></span>
+    <button class="iconbtn" id="bText" title="Add a text title">T+ Text</button><button class="iconbtn" id="bXfade" title="Crossfade the selected clip with the previous clip on its track">⇄ Crossfade</button>
+    <button class="iconbtn on" id="bSnap" title="Snap to clip edges and playhead">🧲 Snap</button><span class="sp"></span>
+    <span class="tiny muted">Zoom</span><button class="iconbtn" id="zOut">−</button><input id="zoom" type="range" min="10" max="240" value="60" style="width:120px"><button class="iconbtn" id="zIn">＋</button><span class="sep"></span>
+    <button class="btn sm" id="bExport">⬇ Export MP4</button></div>
+   <div class="tl-body"><div class="tl-heads" id="heads"></div><div class="tl-scroll" id="scroll"><div class="tl-content" id="content"></div></div></div></div>
+ </div>
+</section>
 
-<!-- MODELS -->
-<section class="view" id="v-models"><div id="modelGrid" class="mgrid"><div class="empty">Connect the backend to load model status.</div></div></section>
-
-<!-- JOBS -->
-<section class="view" id="v-jobs"><div class="card"><h2>Jobs <span class="sp"></span><button class="btn sec" id="refreshJobs" style="padding:8px 14px">Refresh</button></h2>
- <div style="overflow-x:auto"><table><thead><tr><th>Created</th><th>Status</th><th>Progress</th><th>Delivery</th><th>Note</th><th></th></tr></thead><tbody id="jobRows"><tr><td colspan="6" class="muted">Connect the backend to see jobs. Jobs reset when the Kaggle backend restarts.</td></tr></tbody></table></div></div></section>
-
-<!-- SETTINGS -->
-<section class="view" id="v-settings"><div class="card" style="max-width:720px"><h2><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Connect your Kaggle session</h2>
- <label for="api">Cloudflare HTTPS tunnel URL</label><input id="api" type="text" placeholder="https://xxxx.trycloudflare.com" autocomplete="off">
- <label for="key">Session API key (your AI_VIDEO_API_KEY secret)</label><input id="key" type="password" autocomplete="off">
- <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="remember" style="width:auto"> Remember the key for this browser tab only</label>
- <div style="margin-top:14px"><button class="btn" id="connect">Connect &amp; refresh status</button> <span id="clock" class="muted small" style="margin-left:10px"></span></div>
- <div id="log"></div>
- <div class="notice" style="margin-top:18px">The tunnel URL is filled in automatically from the notebook when available. Never share your API key or tunnel URL publicly. The backend is only online while Kaggle and Cloudflare are running; download videos you want to keep.</div>
-</div></section>
+<section class="view" id="v-models"><div id="modelGrid" class="mgrid"></div></section>
+<section class="view" id="v-jobs"><div class="card"><h2>Jobs <span class="sp"></span><button class="btn sec sm" id="refreshJobs">Refresh</button></h2>
+ <div style="overflow-x:auto"><table><thead><tr><th>Created</th><th>Type</th><th>Status</th><th>Progress</th><th>Details</th><th></th></tr></thead><tbody id="jobRows"></tbody></table></div></div></section>
+<section class="view" id="v-settings"><div class="card" style="max-width:700px"><h2>Connection</h2>
+ <label for="setUrl">Backend URL</label><input id="setUrl" type="url"><div style="margin:12px 0;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="setApply">Apply &amp; sign in again</button><button class="btn sec" id="setLatest">Look for latest tunnel URL</button><button class="btn danger" id="setLogout">Sign out</button></div>
+ <div id="sessionInfo" class="small muted"></div>
+ <div class="notice">The Kaggle backend is only online while your notebook runs. Quick Tunnel URLs change on every restart; the notebook publishes the new one to <code>site/tunnel-config.json</code> and this page picks it up. Download your videos before stopping Kaggle.</div></div></section>
 </main></div>
 <div id="toast" role="status"></div>
+<div class="modal" id="exportModal"><div class="box"><h2 style="margin-top:0">Export MP4</h2><div id="exportInfo" class="small muted"></div><div id="exportBody"></div><div style="margin-top:14px;display:flex;gap:8px;justify-content:flex-end"><button class="btn sec" id="exportClose">Close</button><button class="btn" id="exportGo">Start export</button></div></div></div>
 
-<script>
-const $=id=>document.getElementById(id);
-const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const TITLES={dashboard:"Create your video",create:"Create video",editor:"Video editor",models:"Model library",jobs:"Jobs",settings:"Settings"};
-const store={get(k,s){try{return(s?sessionStorage:localStorage).getItem(k)||""}catch{return""}},set(k,v,s){try{(s?sessionStorage:localStorage).setItem(k,v)}catch{}},del(k){try{sessionStorage.removeItem(k);localStorage.removeItem(k)}catch{}}};
-let state={models:[],selectedModel:"svd_xt",modelLoaded:false,connected:false,latest:null,timer:null};
-
-/* ---------- navigation ---------- */
-function go(view){
-  document.body.dataset.view=view;$("title").textContent=TITLES[view]||"AI Video Studio";
-  document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.go===view));
-  const mount=view==="create"?$("createMount"):$("slotCreate");mount.appendChild($("createCard"));
-  if(view==="jobs"&&state.connected)loadJobs();
-  location.hash=view;window.scrollTo(0,0);
-}
-document.addEventListener("click",e=>{const t=e.target.closest("[data-go]");if(t){e.preventDefault();go(t.dataset.go)}});
-window.addEventListener("hashchange",()=>{const v=location.hash.slice(1);if(TITLES[v]&&document.body.dataset.view!==v)go(v)});
-
-/* ---------- theme ---------- */
-function setTheme(t){document.documentElement.dataset.theme=t;store.set("theme",t)}
-setTheme(store.get("theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark"));
-$("theme").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
-
-/* ---------- api ---------- */
-function base(){return $("api").value.trim().replace(/\/+$/,"")}
-function toast(msg,kind){const t=$("toast");t.textContent=msg;t.className=kind||"";t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",5000)}
-async function req(path,opts={}){
-  if(!base())throw Error("Enter the tunnel URL in Settings first.");
-  if(!$("key").value)throw Error("Enter your API key in Settings first.");
-  const r=await fetch(base()+path,{...opts,headers:{...(opts.headers||{}),"X-API-Key":$("key").value}});
-  const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw Error(typeof j.detail==="string"?j.detail:(Array.isArray(j.detail)?j.detail.map(d=>d.msg).join("; "):r.statusText));
-  return j;
-}
-function setConn(kind,text){const c=$("connection");c.textContent=text;c.className="badge "+(kind||"");const s=$("sysbadge");s.textContent=kind==="good"?"All systems online":kind==="bad"?"Offline":"Offline";s.className="badge plain "+(kind||"")}
-$("clock").textContent=new Date().toLocaleString();setInterval(()=>$("clock").textContent=new Date().toLocaleString(),1000);
-
-/* saved settings; tunnel-config.json is updated by the Kaggle notebook */
-$("api").value=store.get("api");$("key").value=store.get("key",true);if($("key").value)$("remember").checked=true;
-fetch("./tunnel-config.json",{cache:"no-store"}).then(r=>r.ok?r.json():{}).then(c=>{if(c.api_url&&!$("api").value){$("api").value=c.api_url;if($("key").value)refresh()}}).catch(()=>{});
-
-/* ---------- status ---------- */
-function bar(id,pct){$(id).style.width=Math.max(0,Math.min(100,pct))+"%"}
-async function refresh(){
-  $("log").textContent="";
-  try{
-    const h=await req("/api/health");state.modelLoaded=h.model_loaded;state.connected=true;
-    setConn(h.model_loaded?"good":"",h.model_loaded?"Kaggle backend connected":"Backend online · model not loaded");
-    $("modelState").textContent=h.model_loaded?"Loaded":"Not loaded";
-    const s=await req("/api/system");
-    $("cpu").textContent=s.cpu_percent+"%";
-    $("ramTxt").textContent=`${s.ram_used_gb} / ${s.ram_total_gb} GB`;bar("ramBar",s.ram_used_gb/s.ram_total_gb*100);
-    if(s.disk_total_gb){const used=s.disk_total_gb-s.disk_free_gb;$("diskTxt").textContent=`${s.disk_free_gb} GB free of ${s.disk_total_gb} GB`;bar("diskBar",used/s.disk_total_gb*100)}
-    else{$("diskTxt").textContent=s.disk_free_gb+" GB free";bar("diskBar",0)}
-    $("gpuList").innerHTML=s.gpus.length?s.gpus.map((g,i)=>`<div class="gpu"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h4v4H7zM14 10h4M14 14h4"/></svg><div style="flex:1"><b>GPU ${i} · ${esc(g.name)}</b><span class="muted small">${g.vram_allocated_gb} / ${g.vram_total_gb} GB VRAM allocated · each card used separately (VRAM is not pooled)</span><div class="bar"><i style="width:${Math.min(100,g.vram_allocated_gb/g.vram_total_gb*100)}%"></i></div></div></div>`).join(""):'<div class="empty">No CUDA GPU detected.</div>';
-    state.models=await req("/api/models");renderModels();
-    try{const jobs=await req("/api/jobs?limit=20");const done=jobs.find(j=>j.status==="completed"&&j.output);if(done)showLatest(done.output)}catch{}
-  }catch(e){state.connected=false;setConn("bad","Backend not connected");$("log").textContent=e.message;if(document.body.dataset.view==="settings")toast(e.message,"bad")}
-}
-$("connect").onclick=()=>{store.set("api",$("api").value.trim());if($("remember").checked)store.set("key",$("key").value,true);else store.del("key");refresh()};
-function startPolling(){clearInterval(state.timer);state.timer=setInterval(()=>{if(document.hidden||!state.connected)return;refresh()},15000)}
-
-/* ---------- models ---------- */
-const STATUS={ready:["Ready","good"],blocked_hardware:["Not supported","bad"],requires_api_and_credits:["Setup needed","warn"]};
-function renderModels(){
-  const ms=state.models.length?state.models:[{id:"svd_xt",name:"SVD-XT",kind:"local",status:"ready",note:""}];
-  $("modelList").innerHTML=ms.map(m=>{const [t,k]=STATUS[m.status]||[m.status,""];const ok=m.status==="ready";
-    return `<label class="mrow ${ok?"":"off"} ${m.id===state.selectedModel?"sel":""}" style="margin:0;color:var(--text)"><input type="radio" name="model" value="${esc(m.id)}" ${ok?"":"disabled"} ${m.id===state.selectedModel?"checked":""}><span class="nm">${esc(m.name)}<small>${esc(String(m.kind||"").replace(/_/g," "))}</small></span><span class="pill ${k}">${esc(t)}</span></label>`}).join("");
-  $("modelGrid").innerHTML=state.models.length?state.models.map(m=>{const [t,k]=STATUS[m.status]||[m.status,""];
-    return `<div class="card"><h2>${esc(m.name)} <span class="sp"></span><span class="pill ${k}">${esc(t)}</span></h2><div class="small muted">${esc(m.kind)} · prompt ${m.prompt_supported?"supported":"not supported"} · ${m.requires_paid_api?"paid API":"no paid API"}</div><p>${esc(m.note)}</p></div>`}).join(""):'<div class="empty">Connect the backend to load model status.</div>';
-}
-$("modelList").addEventListener("change",e=>{if(e.target.name==="model"){state.selectedModel=e.target.value;renderModels()}});
-renderModels();
-
-/* ---------- image picker ---------- */
-$("pick").onclick=()=>$("image").click();
-$("image").onchange=()=>{
-  const f=$("image").files[0];if(!f)return;
-  if(f.size>20*1024*1024){toast("Image must be 20 MB or smaller.","bad");$("image").value="";return}
-  const u=URL.createObjectURL(f),im=$("imgPrev");im.onload=()=>{$("imgDim").textContent=`${im.naturalWidth} × ${im.naturalHeight}`};im.src=u;
-  $("drop").classList.add("has");$("imgState").innerHTML='<span class="ok">✓ Image selected</span>';$("imgName").textContent=f.name;$("pick").textContent="Change image";
-};
-
-/* ---------- output helpers ---------- */
-async function downloadFile(url,name){
-  try{const r=await fetch(url);if(!r.ok)throw Error("download failed");const b=await r.blob();const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
-  catch{window.open(url,"_blank","noopener")}
-}
-function showLatest(file){
-  state.latest=file;const url=base()+"/api/files/"+encodeURIComponent(file);
-  const html=`<video controls playsinline preload="metadata" src="${esc(url)}"></video><div style="display:flex;gap:10px;margin-top:12px"><a class="btn sec" style="flex:1" href="${esc(url)}" target="_blank" rel="noopener">Preview</a><button class="btn" style="flex:1" data-dl="${esc(file)}">Download MP4</button></div><div class="small muted" style="margin-top:10px">SVD-XT native output: 25 frames · about 3.57 s at 7 fps. Delivery files may be upscaled / retimed.</div>`;
-  $("latest").innerHTML=html;$("latest2").innerHTML=html;
-}
-document.addEventListener("click",e=>{const d=e.target.closest("[data-dl]");if(d)downloadFile(base()+"/api/files/"+encodeURIComponent(d.dataset.dl),d.dataset.dl)});
-
-/* ---------- generate ---------- */
-$("generate").onclick=async()=>{
-  try{
-    const f=$("image").files[0];if(!f)throw Error("Choose an image first.");
-    $("generate").disabled=true;$("progress").style.display="block";$("progress").value=0;$("jobmsg").textContent="Uploading image…";
-    const d=new FormData();d.append("image",f);d.append("model_id",state.selectedModel);d.append("prompt",$("prompt").value);
-    d.append("steps",$("steps").value);d.append("motion",$("motion").value);d.append("seed",$("seed").value);d.append("resolution",$("resolution").value);d.append("duration_seconds",$("duration").value);
-    const j=await req("/api/generate",{method:"POST",body:d});$("jobmsg").textContent=j.notice+" Job "+j.job_id.slice(0,8);
-    for(;;){
-      await new Promise(r=>setTimeout(r,2500));const st=await req("/api/jobs/"+j.job_id);
-      $("jobmsg").textContent=st.message;$("progress").value=st.progress||0;
-      if(st.status==="completed"){showLatest(st.output);toast("Video ready","good");break}
-      if(st.status==="failed")throw Error(st.message);
-    }
-  }catch(e){$("jobmsg").textContent="Generation failed: "+e.message;toast(e.message,"bad")}
-  finally{$("generate").disabled=false}
-};
-
-/* ---------- jobs ---------- */
-async function loadJobs(){
-  try{
-    const jobs=await req("/api/jobs?limit=50");
-    $("jobRows").innerHTML=jobs.length?jobs.map(j=>{const k=j.status==="completed"?"good":j.status==="failed"?"bad":"warn";
-      return `<tr><td>${esc(new Date(j.created_at).toLocaleString())}</td><td><span class="pill ${k}">${esc(j.status)}</span><div class="small muted">${esc(j.message)}</div></td><td>${j.progress||0}%</td><td>${esc(j.resolution)} · ${esc(j.duration_seconds)}s</td><td class="small muted">${esc((j.prompt_note||"").slice(0,60))}</td><td>${j.output?`<button class="btn sec" style="padding:7px 12px" data-dl="${esc(j.output)}">Download</button>`:""}</td></tr>`}).join(""):'<tr><td colspan="6" class="muted">No jobs yet.</td></tr>';
-  }catch(e){toast(e.message,"bad")}
-}
-$("refreshJobs").onclick=loadJobs;
-
-/* ---------- editor ---------- */
-const clipFiles=[];const selectedClip=()=>$("editClip").value;
-function renderClipLists(){
-  $("editClip").innerHTML=clipFiles.length?clipFiles.map((x,i)=>`<option value="${esc(x.filename)}">${i+1}. ${esc(x.original)}</option>`).join(""):'<option value="">Upload a video first</option>';
-  $("mergeList").innerHTML=clipFiles.length?clipFiles.map((x,i)=>`<div class="merge-item"><input type="checkbox" class="merge-check" value="${esc(x.filename)}" id="merge_${i}"><label for="merge_${i}">${i+1}. ${esc(x.original)}</label></div>`).join(""):"Add clips to enable joining.";
-  $("uploadedName").textContent=clipFiles.length?`${clipFiles.length} clip(s) ready.`:"No clips added yet.";
-  if(clipFiles.length)showSource();
-}
-function showSource(){const it=clipFiles.find(x=>x.filename===selectedClip());if(!it)return;$("sourcePreview").src=it.localUrl;$("sourcePreview").style.display="block"}
-$("editClip").onchange=showSource;
-$("resizePreset").onchange=()=>{$("customSize").style.display=$("resizePreset").value==="custom"?"grid":"none"};
-$("uploadVideo").onclick=async()=>{
-  const files=[...$("editfile").files];if(!files.length){$("editStatus").textContent="Choose one or more video files first.";return}
-  $("uploadVideo").disabled=true;$("editStatus").textContent="Uploading clips…";
-  try{for(const f of files){const d=new FormData();d.append("file",f);const j=await req("/api/editor/upload",{method:"POST",body:d});clipFiles.push({filename:j.filename,original:f.name,localUrl:URL.createObjectURL(f)})}
-    renderClipLists();$("editStatus").textContent="Upload complete. Choose an operation.";$("editfile").value=""}
-  catch(e){$("editStatus").textContent=e.message}finally{$("uploadVideo").disabled=false}
-};
-async function runEdit(path,body){
-  $("editStatus").textContent="Processing video… please wait.";
-  const j=await req(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
-  const url=base()+j.url;$("edited").src=url;$("edited").style.display="block";
-  $("editDownload").innerHTML=`<p><b>Finished:</b> ${esc(j.filename)}<br><button class="btn sec" style="margin-top:8px" data-dl="${esc(j.filename)}">Download edited MP4</button></p>`;
-  $("editStatus").textContent="Done. Preview above or download.";
-}
-const edit=(path,body)=>runEdit(path,body).catch(e=>{$("editStatus").textContent=e.message});
-$("trim").onclick=()=>{const fn=selectedClip(),s=Number($("start").value),e=Number($("end").value);
-  if(!fn){$("editStatus").textContent="Upload and select a clip first.";return}
-  if(!Number.isFinite(s)||!Number.isFinite(e)||s<0||e<=s){$("editStatus").textContent="End time must be greater than start time.";return}
-  edit("/api/editor/trim",{filename:fn,start:s,duration:e-s})};
-$("resize").onclick=()=>{const fn=selectedClip();if(!fn){$("editStatus").textContent="Upload and select a clip first.";return}
-  let w,h;if($("resizePreset").value==="custom"){w=Number($("width").value);h=Number($("height").value)}else[w,h]=$("resizePreset").value.split("x").map(Number);
-  if(!(w>=256&&w<=1920&&h>=256&&h<=1080)){$("editStatus").textContent="Use width 256–1920 and height 256–1080.";return}
-  edit("/api/editor/resize",{filename:fn,width:w,height:h})};
-$("merge").onclick=()=>{const fns=[...document.querySelectorAll(".merge-check:checked")].map(x=>x.value);
-  if(fns.length<2){$("editStatus").textContent="Select at least two clips to join.";return}edit("/api/editor/merge",{filenames:fns})};
-
-/* ---------- boot ---------- */
-go(TITLES[location.hash.slice(1)]?location.hash.slice(1):($("key").value?"dashboard":"settings"));
-startPolling();
-if($("api").value&&$("key").value)refresh();
-</script></body></html>
+<script src="js/core.js"></script><script src="js/prompts.js"></script><script src="js/generate.js"></script><script src="js/editor.js"></script><script src="js/app.js"></script>
+</body></html>

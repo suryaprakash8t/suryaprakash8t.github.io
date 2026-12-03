@@ -1,0 +1,5 @@
+# Test report (what was really run)
+**Automated, in a CPU sandbox:** `pytest` → 58 passed (~13 s). Covers login/lockout/logout, signed URLs, file-name traversal, upload validation, queue/cancel, OOM and blank-output handling (with a fake model), post-processing, and real FFmpeg exports with pixel checks (crossfade, picture-in-picture, text, audio).
+**Browser (headless Chromium, fake model):** wrong password rejected; right password enters; image upload → generate → video appears in library; add clip + text; drag clip; play; export MP4 and download link works. Only console error was the expected 401 from the wrong-password attempt.
+**NOT tested (needs your Kaggle):** real LTX/CogVideoX/SVD generation, speed and VRAM on T4, the real Cloudflare tunnel, the GitHub publish step, the HF download. Models stay **Untested** until you press *Run self-test*; the app never shows Ready without a real result.
+**Editor limits:** preview is a browser approximation; export is by FFmpeg and may differ slightly (fonts, fades). No waveforms, wipe transitions, keyframes or multi-select yet.

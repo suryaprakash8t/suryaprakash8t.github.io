@@ -1,0 +1,7 @@
+pytest
+httpx
+fastapi
+uvicorn
+python-multipart
+psutil
+pillow
