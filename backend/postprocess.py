@@ -20,6 +20,15 @@ def process(input_path, output_path, scale="none", target_seconds=None, native_s
         factor = target_seconds / native_seconds
         vf += [f"setpts={factor:.8f}*PTS", "minterpolate=fps=24:mi_mode=mci", "fps=24"]
     short_side = SCALE_PRESETS[scale]
+    if scale == "720p":
+        from .media import probe
+        i = probe(src); r = i["width"] / i["height"]
+        if 1.6 <= r <= 1.9:      # 16:9-ish (e.g. 1216x704) -> exactly 1280x720 (slight edge crop)
+            vf.append("scale=1280:720:force_original_aspect_ratio=increase:flags=lanczos,crop=1280:720")
+            short_side = None
+        elif 1 / 1.9 <= r <= 1 / 1.6:   # 9:16-ish
+            vf.append("scale=720:1280:force_original_aspect_ratio=increase:flags=lanczos,crop=720:1280")
+            short_side = None
     if short_side:
         # keep proportions; short side becomes the preset height (landscape) or width (portrait)
         vf.append(f"scale='if(gte(iw,ih),-2,{short_side})':'if(gte(iw,ih),{short_side},-2)':flags=lanczos")

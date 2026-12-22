@@ -12,7 +12,7 @@ Add `STUDIO_PASSWORD` (required). Optional: `GITHUB_TOKEN`, `HF_TOKEN`.
 ## C. Run the backend (each session)
 1. kaggle.com → **Create → Notebook → File → Import Notebook** → upload `kaggle/AI_Video_Studio_Kaggle.ipynb`.
 2. Right panel: **Accelerator = GPU T4 ×2**, **Internet = On**, Secrets attached.
-3. Run cells 1–9 in order (Step 10 keeps it alive). Step 7 prints `YOUR BACKEND URL`.
+3. Run cells 1–9b in order (9b = real image+prompt→video test, first run downloads ~15 GB) (Step 10 keeps it alive). Step 7 prints `YOUR BACKEND URL`.
 4. Open the website. If `GITHUB_TOKEN` was set, the URL is filled in automatically; otherwise paste it. Enter your password.
 5. **Model Library → Run self-test** on LTX first (downloads ~15 GB once per session). Only after it passes does it show **Ready**.
 
