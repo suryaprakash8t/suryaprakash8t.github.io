@@ -74,7 +74,15 @@ class LtxAdapter(ModelAdapter):
     def generate(self, image, params: GenParams, progress: ProgressCb) -> GenResult:
         import torch
         progress(8, "Generating…")
-        generator = torch.Generator(device="cpu").manual_seed(int(params.seed))
+        # Diffusers LTX pipeline expects the generator on CUDA when the pipeline
+        # runs with CUDA/CPU offloading. A CPU generator triggers:
+        # "Expected a 'cuda' device type for generator but found 'cpu'".
+        if not torch.cuda.is_available():
+            raise ModelError(
+                "CUDA is not available. Enable GPU in Kaggle Settings and restart the session.",
+                "no_gpu",
+            )
+        generator = torch.Generator(device="cuda").manual_seed(int(params.seed))
         with torch.inference_mode():
             result = self.pipe(
                 image=image, prompt=params.prompt or "smooth natural camera motion",
